@@ -13,8 +13,6 @@ export type Sighting = {
   locationPrivate: boolean;
 };
 
-export const SEATTLE = { lat: 47.6062, lng: -122.3321, name: 'Seattle' };
-
 export const hasEbirdKey = () => Boolean(EBIRD_KEY);
 
 /** The latest sighting of each species reported within `distKm` of a point over the last `days` days. */

@@ -5,9 +5,13 @@ import Doodle from '../components/Doodle.astro';
 import BirdGrid from '../components/BirdGrid.astro';
 import Problem from '../components/Problem.astro';
 import { birdsNear, cacheFor, fmt, searchBirds, type LocalCount, type Page, type TaxonSummary } from '../lib/inat';
-import { recentNear, SEATTLE, shortDate, type Sighting } from '../lib/ebird';
+import { recentNear, shortDate, type Sighting } from '../lib/ebird';
+import { PLACES, placeFromUrl } from '../lib/places';
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const place = placeFromUrl(Astro.url);
+const near = place.custom ? 'near you' : `near ${place.name}`;
+const around = place.custom ? 'Around you' : `Around ${place.name}`;
 const pageNum = Math.min(Math.max(parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1, 1), 40);
 
 let results: Page<TaxonSummary> | null = null;
@@ -24,7 +28,7 @@ if (q) {
   }
 } else {
   // Both are optional extras: if either fails, its section simply doesn't render.
-  const [eb, near] = await Promise.allSettled([recentNear(SEATTLE.lat, SEATTLE.lng), birdsNear(SEATTLE.lat, SEATTLE.lng)]);
+  const [eb, near] = await Promise.allSettled([recentNear(place.lat, place.lng), birdsNear(place.lat, place.lng)]);
   sightings = eb.status === 'fulfilled' ? eb.value : null;
   local = near.status === 'fulfilled' ? near.value : [];
   if (near.status === 'rejected') console.error(near.reason);
@@ -36,7 +40,7 @@ const suggestions = ['Robin', 'Heron', 'Owl', 'Hummingbird', 'Woodpecker', 'Crow
 
 // Newest first, one line per species, capped so the notebook stays readable.
 const notebook = (sightings ?? []).slice().sort((a, b) => b.obsDt.localeCompare(a.obsDt)).slice(0, 18);
-const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen near Seattle this month`]));
+const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen ${near} this month`]));
 ---
 
 <Base home title={q ? `“${q}”` : undefined}>
@@ -45,7 +49,7 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
       <div class="intro">
         <p class="kicker">a hand-drawn field guide to birds</p>
         <a href="/" class="home-link" aria-label="Talk Bird To Me, home"><Title /></a>
-        <p class="sub">Look up any bird. See it, hear its song, and find out who’s been spotted near Seattle lately.</p>
+        <p class="sub">Look up any bird. See it, hear its song, and find out who’s been spotted near you lately.</p>
 
         <form class="search" action="/" method="get" role="search">
           <label class="visually-hidden" for="q">Search birds</label>
@@ -110,12 +114,46 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
   }
 
   {
+    !q && (
+      <section class="wrap picker" aria-label="Choose a place">
+        <form class="place-form" action="/" method="get" data-place-form>
+          <label for="near">
+            <span class="kicker">Birds near</span>
+          </label>
+          <select id="near" name="near" class="pill">
+            {place.custom && (
+              <option value="" selected>
+                you (about here)
+              </option>
+            )}
+            {PLACES.map((p) => (
+              <option value={p.slug} selected={!place.custom && p.slug === place.slug}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <noscript>
+            <button class="pill small" type="submit">Go</button>
+          </noscript>
+          <button class="pill small" type="button" data-locate hidden>
+            📍 Near me
+          </button>
+          <span class="locate-msg muted" role="status" aria-live="polite" data-locate-msg></span>
+        </form>
+        {notebook.length === 0 && local.length === 0 && (
+          <p class="muted empty-place">No recent bird sightings came back for this spot. Try another place, or check back later.</p>
+        )}
+      </section>
+    )
+  }
+
+  {
     !q && notebook.length > 0 && (
       <section class="wrap seattle" aria-labelledby="spotted">
         <div class="notebook ink-box">
           <div class="nb-head">
             <h2 id="spotted" class="scribble">
-              Spotted near Seattle this week
+              Spotted {near} this week
             </h2>
             <p class="muted">
               {fmt(sightings!.length)} species reported to <a href="https://ebird.org">eBird</a> within 25 km in the last 7
@@ -146,16 +184,45 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
     !q && local.length > 0 && (
       <section class="wrap local" aria-labelledby="lately">
         <h2 id="lately" class="scribble">
-          Around Seattle lately
+          {around} lately
         </h2>
-        <p class="muted">The birds iNaturalist users have photographed most around the city over the past month.</p>
-        <BirdGrid birds={local.map((l) => l.taxon)} notes={localNotes} label="Birds seen around Seattle" />
+        <p class="muted">The birds iNaturalist users have photographed most {place.custom ? 'within about 30 km of you' : `around ${place.name}`} over the past month.</p>
+        <BirdGrid birds={local.map((l) => l.taxon)} notes={localNotes} label={`Birds seen ${near}`} />
       </section>
     )
   }
 </Base>
 
 <script>
+  // Place picker: jump as soon as a place is chosen, and offer "Near me" where the browser can locate.
+  const placeForm = document.querySelector<HTMLFormElement>('[data-place-form]');
+  if (placeForm) {
+    const select = placeForm.querySelector('select')!;
+    const msg = placeForm.querySelector<HTMLElement>('[data-locate-msg]')!;
+    select.addEventListener('change', () => {
+      if (!select.value) return;
+      window.location.href = select.value === 'seattle' ? '/' : `/?near=${encodeURIComponent(select.value)}`;
+    });
+    const locate = placeForm.querySelector<HTMLButtonElement>('[data-locate]')!;
+    if ('geolocation' in navigator) {
+      locate.hidden = false;
+      locate.addEventListener('click', () => {
+        msg.textContent = 'Finding you…';
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            // Rounded to about 10 km: enough for nearby birds, vague enough to stay private.
+            const r = (n: number) => n.toFixed(1);
+            window.location.href = `/?lat=${r(coords.latitude)}&lng=${r(coords.longitude)}`;
+          },
+          () => {
+            msg.textContent = 'Couldn’t get your location. Pick a place from the list instead.';
+          },
+          { maximumAge: 600_000, timeout: 15_000 },
+        );
+      });
+    }
+  }
+
   // Progressive "Show more": fetch the next page and append its cards in place.
   // Without JavaScript the link still works as a normal link to the next page.
   document.addEventListener('click', async (event) => {
@@ -301,6 +368,41 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
     display: none;
   }
 
+  .picker {
+    margin-top: 2.5rem;
+  }
+  .place-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+  }
+  .place-form .kicker {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--ink);
+  }
+  .place-form select {
+    appearance: none;
+    padding-right: 2.4rem;
+    font-size: 1.3rem;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 2.5c3 2 5 4.5 8 7 3-3 5-5 8-7' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        no-repeat right 0.9rem center / 0.9rem auto,
+      var(--paper);
+  }
+  .locate-msg {
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+  }
+  .empty-place {
+    margin-top: 1.25rem;
+    font-size: 1.05rem;
+  }
+  .picker + .seattle,
+  .picker + .local {
+    margin-top: 1.5rem;
+  }
   .results,
   .seattle,
   .local {

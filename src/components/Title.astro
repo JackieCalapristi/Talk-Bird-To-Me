@@ -1,0 +1,82 @@
+---
+// The chunky outlined, hand-lettered "Talk Bird To Me" title, drawn as SVG text:
+// a white letter with a thick ink outline, a hatched drop shadow, and the wobble filter.
+interface Props {
+  size?: 'big' | 'small';
+}
+const { size = 'big' } = Astro.props;
+const big = size === 'big';
+---
+
+{
+  big ? (
+    <h1 class="title big">
+      <span class="visually-hidden">Talk Bird To Me</span>
+      <svg viewBox="0 0 640 250" aria-hidden="true" focusable="false">
+        <g filter="url(#wobble)" font-family="Gaegu, 'Patrick Hand', sans-serif" font-weight="700" text-anchor="middle">
+          <g class="shadow" transform="translate(9 9)">
+            <text x="300" y="108" font-size="132" transform="rotate(-3 300 108)">Talk Bird</text>
+            <text x="350" y="228" font-size="132" transform="rotate(2 350 228)">To Me</text>
+          </g>
+          <g class="letters">
+            <text x="300" y="108" font-size="132" transform="rotate(-3 300 108)">Talk Bird</text>
+            <text x="350" y="228" font-size="132" transform="rotate(2 350 228)">To Me</text>
+          </g>
+          {/* Little speech lines coming from the "Me" */}
+          <path d="M560 150l26-14M566 180h30M560 208l24 12" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </h1>
+  ) : (
+    <span class="title small">
+      <svg viewBox="0 0 330 62" aria-hidden="true" focusable="false">
+        <g filter="url(#wobble)" font-family="Gaegu, 'Patrick Hand', sans-serif" font-weight="700">
+          <text class="shadow" x="7" y="51" font-size="58">Talk Bird To Me</text>
+          <text class="letters" x="4" y="48" font-size="58">Talk Bird To Me</text>
+        </g>
+      </svg>
+      <span class="visually-hidden">Talk Bird To Me</span>
+    </span>
+  )
+}
+
+<style>
+  .title {
+    display: block;
+    margin: 0;
+    line-height: 0;
+  }
+  .title svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .big {
+    max-width: 620px;
+  }
+  .small svg {
+    width: 190px;
+  }
+  .letters text,
+  text.letters {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 7px;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+  }
+  .small text.letters {
+    stroke-width: 4.5px;
+  }
+  .shadow text,
+  text.shadow {
+    fill: url(#hatch);
+    stroke: var(--ink);
+    stroke-width: 7px;
+    stroke-linejoin: round;
+  }
+  .small text.shadow {
+    fill: var(--ink);
+    stroke-width: 4.5px;
+  }
+</style>

@@ -1,0 +1,22 @@
+{
+  "name": "talk-bird-to-me",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^6.6.5",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/gaegu": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "astro": "^5.18.2"
+  }
+}

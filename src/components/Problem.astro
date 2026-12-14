@@ -1,0 +1,33 @@
+---
+import Doodle from './Doodle.astro';
+interface Props {
+  title: string;
+  doodle?: 'bird' | 'feather' | 'bush';
+}
+const { title, doodle = 'feather' } = Astro.props;
+---
+
+<section class="problem wrap">
+  <Doodle kind={doodle} size={doodle === 'feather' ? 44 : 120} class="pic" />
+  <h2>{title}</h2>
+  <p><slot /></p>
+</section>
+
+<style>
+  .problem {
+    text-align: center;
+    padding-block: 4rem 2rem;
+    max-width: 640px;
+  }
+  .problem :global(.pic) {
+    margin: 0 auto 1.25rem;
+    transform: rotate(-12deg);
+  }
+  p {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+  }
+  p :global(a) {
+    font-weight: 700;
+  }
+</style>

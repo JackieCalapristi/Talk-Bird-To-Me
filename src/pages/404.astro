@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Problem from '../components/Problem.astro';
+export const prerender = true;
+---
+
+<Base title="Not found">
+  <Problem title="This bird has flown off" doodle="feather">
+    There’s nothing on this branch, only a feather. <a href="/">Head back to the bird book</a>.
+  </Problem>
+</Base>

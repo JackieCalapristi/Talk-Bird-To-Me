@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import Title from '../components/Title.astro';
+import Doodle from '../components/Doodle.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  home?: boolean;
+}
+const {
+  title,
+  description = 'A hand-drawn field guide to birds: photos, songs, and what’s been spotted near Seattle this week.',
+  home = false,
+} = Astro.props;
+const fullTitle = title ? `${title} · Talk Bird To Me` : 'Talk Bird To Me · a hand-drawn bird field guide';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fffef9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    {/* Shared drawing tools: the wobble filter that roughens lines, plus hatch and dot fills. */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#111" stroke-width="2" />
+        </pattern>
+        <pattern id="dots" patternUnits="userSpaceOnUse" width="9" height="9">
+          <circle cx="2" cy="2" r="1.1" fill="#111" />
+          <circle cx="6.5" cy="6.5" r="1.1" fill="#111" />
+        </pattern>
+      </defs>
+    </svg>
+
+    <a class="skip pill small" href="#main">Skip to content</a>
+
+    {
+      !home && (
+        <header class="site-header wrap">
+          <a class="brand" href="/" aria-label="Talk Bird To Me, home">
+            <Doodle kind="bird" size={46} />
+            <Title size="small" />
+          </a>
+          <form class="mini-search" action="/" method="get" role="search">
+            <label class="visually-hidden" for="mini-q">Search birds</label>
+            <input id="mini-q" name="q" type="search" placeholder="Find a bird…" autocomplete="off" required />
+            <button class="pill small" type="submit">Search</button>
+          </form>
+        </header>
+      )
+    }
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="ground" aria-hidden="true">
+        <Doodle kind="grass" size={90} />
+        <Doodle kind="bush" size={110} />
+        <Doodle kind="bird" size={52} flip />
+        <Doodle kind="grass" size={70} />
+        <Doodle kind="feather" size={22} class="fall" />
+        <Doodle kind="grass" size={90} />
+        <Doodle kind="bush" size={90} />
+        <Doodle kind="grass" size={60} />
+      </div>
+      <div class="wrap foot">
+        <p>
+          Photos and facts from <a href="https://www.inaturalist.org">iNaturalist</a> and Wikipedia · songs from
+          <a href="https://xeno-canto.org">xeno-canto</a> · sightings from <a href="https://ebird.org">eBird</a>. Each photo
+          and recording keeps its own license and credit.
+        </p>
+        <p>
+          Made by <a href="https://jackiecalapristi.github.io">Jackie Calapristi</a>, a sibling of
+          <a href="https://talk-plant-to-me.netlify.app">Talk Plant To Me</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    padding-block: 1.25rem 0.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .mini-search {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .mini-search input {
+    font: inherit;
+    font-family: var(--font-hand);
+    font-size: 1.1rem;
+    width: min(46vw, 15rem);
+    padding: 0.3rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  .site-footer {
+    margin-top: 5rem;
+  }
+  .ground {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding-inline: 1rem;
+    border-bottom: var(--line) solid var(--ink);
+  }
+  .ground :global(.fall) {
+    align-self: center;
+    transform: rotate(35deg);
+  }
+  .foot {
+    padding-block: 1.5rem 2.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .foot p {
+    margin: 0 0 0.4rem;
+  }
+  @media (max-width: 640px) {
+    .ground > :global(:nth-child(n + 5)) {
+      display: none;
+    }
+  }
+</style>

@@ -2,7 +2,7 @@
 
 A hand-drawn field guide to birds. Search any bird, flip through photos, read a short summary, listen to its songs and calls, and see what's been spotted nearby this week: pick a city from the dropdown (Seattle by default) or tap “Near me”.
 
-It's the sibling of [Talk Plant To Me](https://talk-plant-to-me.netlify.app), built with [Astro](https://astro.build). The look is black ink on white paper: wobbly outlines, dotted and hatched fills, and little doodles, all drawn for this site.
+It's the sibling of [Talk Plant To Me](https://talk-plant-to-me.netlify.app), built with [Astro](https://astro.build). The look is black ink on white paper: wobbly outlines, dotted and hatched fills, and little doodles, all drawn for this site. Bird photos stay in full colour inside their ink frames.
 
 ## Where the data comes from
 

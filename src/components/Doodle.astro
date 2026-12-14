@@ -1,7 +1,7 @@
 ---
 // Small original ink doodles. All shapes are hand-plotted paths drawn for this site.
 interface Props {
-  kind: 'bird' | 'flyer' | 'branch' | 'grass' | 'bush' | 'feather' | 'note';
+  kind: 'bird' | 'perch' | 'flyer' | 'branch' | 'grass' | 'bush' | 'feather' | 'note';
   class?: string;
   flip?: boolean;
   size?: number;
@@ -9,6 +9,7 @@ interface Props {
 const { kind, class: cls, flip = false, size } = Astro.props;
 const views: Record<Props['kind'], string> = {
   bird: '0 0 104 86',
+  perch: '0 -22 220 92',
   flyer: '0 0 70 34',
   branch: '0 0 220 70',
   grass: '0 0 90 40',
@@ -44,6 +45,39 @@ const views: Record<Props['kind'], string> = {
           <path d="M35 44c10-7 25-4 29 9-9 8-22 6-29-9Z" fill="url(#hatch)" />
           <circle cx="78" cy="25" r="3.4" fill="currentColor" stroke="none" />
           <path d="M70 42c-2 6-1 11 2 15m-6 4c2 2 5 3 8 2" stroke-width="2" />
+        </>
+      )
+    }
+    {
+      kind === 'perch' && (
+        <>
+          {/* A branch with the songbird standing on it: both in one drawing so the feet land on the wood. */}
+          <path d="M2 40c40-6 80-4 118-12s70-10 96-22" stroke-width="4" />
+          <path d="M140 24c5 8 6 18 3 28M180 14c3-6 9-10 16-12M40 38c-4 8-10 12-16 14" />
+          {[
+            [143, 52, 70],
+            [196, 2, -20],
+            [24, 52, 150],
+            [168, 20, -50],
+          ].map(([x, y, r]) => (
+            <path
+              d="M0 0c6-8 18-10 26-4-6 8-18 10-26 4Zm4 0h18"
+              transform={`translate(${x} ${y}) rotate(${r})`}
+              fill="var(--paper)"
+              stroke-width="2.4"
+            />
+          ))}
+          <g transform="translate(69 -22) scale(0.6)" stroke-width="5">
+            <path
+              d="M20 49c-1-17 14-27 31-26 4-9 13-15 23-13 10 2 15 10 15 17l12 4-12 4c-1 21-17 40-40 41-17 1-28-10-29-27Z"
+              fill="var(--paper)"
+            />
+            <path d="M21 46 4 38l4 13-6 7 19-4" fill="var(--paper)" />
+            <path d="M35 44c10-7 25-4 29 9-9 8-22 6-29-9Z" fill="url(#hatch)" stroke-width="5" />
+            <circle cx="78" cy="25" r="4.5" fill="currentColor" stroke="none" />
+            {/* legs and toes gripping the branch */}
+            <path d="M48 76v10m-6 1h13M62 75v11m-6 1h13" stroke-width="5" />
+          </g>
         </>
       )
     }

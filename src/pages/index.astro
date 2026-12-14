@@ -74,8 +74,7 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen $
         <Doodle kind="flyer" size={28} class="f3" />
         <Doodle kind="note" size={26} class="n1" />
         <Doodle kind="note" size={20} class="n2" />
-        <Doodle kind="bird" size={120} class="perched" />
-        <Doodle kind="branch" class="branch" />
+        <Doodle kind="perch" class="perch" />
       </div>
     </div>
   </section>
@@ -323,16 +322,11 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen $
     position: relative;
     height: 320px;
   }
-  .scene :global(.branch) {
+  .scene :global(.perch) {
     position: absolute;
     right: -1rem;
-    bottom: 40px;
+    bottom: 20px;
     width: 110%;
-  }
-  .scene :global(.perched) {
-    position: absolute;
-    left: 40%;
-    bottom: 112px;
   }
   .scene :global(.f1) {
     position: absolute;
@@ -469,10 +463,6 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen $
     }
     .hero.compact .scene {
       display: none;
-    }
-    .scene :global(.perched) {
-      width: 90px;
-      bottom: 78px;
     }
   }
   @media (max-width: 480px) {

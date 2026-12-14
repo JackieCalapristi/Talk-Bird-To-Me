@@ -160,16 +160,13 @@ img {
   border-width: 2px;
 }
 
-/* Bird photos as ink drawings: grayscale and contrasty, colour returns on hover or focus. */
+/* Bird photos stay in full colour; a gentle lift on hover. */
 .inked {
-  filter: grayscale(1) contrast(1.35) brightness(1.05);
-  transition: filter 0.35s ease;
+  transition: transform 0.25s ease;
 }
 a:hover .inked,
-a:focus-visible .inked,
-.inked:hover,
-figure:hover .inked {
-  filter: none;
+a:focus-visible .inked {
+  transform: scale(1.04);
 }
 @media (prefers-reduced-motion: reduce) {
   * {

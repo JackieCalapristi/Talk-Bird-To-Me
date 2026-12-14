@@ -77,8 +77,8 @@ img {
 }
 
 :focus-visible {
-  outline: 3px dashed var(--ink);
-  outline-offset: 4px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .wrap {

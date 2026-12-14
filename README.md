@@ -4,6 +4,8 @@ A hand-drawn field guide to birds. Search any bird, flip through photos, read a 
 
 It's the sibling of [Talk Plant To Me](https://talk-plant-to-me.netlify.app), built with [Astro](https://astro.build). The look is black ink on white paper: wobbly outlines, dotted and hatched fills, and little doodles, all drawn for this site. Bird photos stay in full colour inside their ink frames.
 
+**Live:** https://talk-bird-to-me.netlify.app
+
 ## Where the data comes from
 
 | Section | Source | Key? |

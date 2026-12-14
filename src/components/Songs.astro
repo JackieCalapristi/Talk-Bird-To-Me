@@ -13,7 +13,8 @@ const { recordings, name } = Astro.props;
 <ul class="songs">
   {
     recordings.map((r, i) => {
-      const label = `${typeLabel(r.type)} of the ${name}, recorded in ${r.loc || r.cnt}`;
+      const place = [r.loc, r.cnt && !r.loc.includes(r.cnt) ? r.cnt : ''].map((x) => x.trim()).filter(Boolean).join(', ').replace(/\s+,/g, ',');
+      const label = `${typeLabel(r.type)} of the ${name}, recorded in ${place || 'the field'}`;
       return (
         <li class="song ink-box" data-song>
           <audio preload="none" src={r.file} />
@@ -44,8 +45,7 @@ const { recordings, name } = Astro.props;
               />
             </div>
             <p class="where">
-              {r.loc}
-              {r.cnt && r.loc && !r.loc.includes(r.cnt) ? `, ${r.cnt}` : r.loc ? '' : r.cnt}
+              {place}
               {r.date && <span class="muted"> · {r.date.slice(0, 4)}</span>}
             </p>
             <p class="credit">

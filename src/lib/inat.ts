@@ -83,7 +83,10 @@ export async function searchBirds(q: string, page = 1): Promise<Page<TaxonSummar
     per_page: PER_PAGE,
     page,
   });
-  return { data: r.results, total: r.total_results, page, hasNext: page * PER_PAGE < r.total_results };
+  // Within a page, list actual birds (species) before groups like families and genera.
+  const isSp = (t: TaxonSummary) => (t.rank === 'species' || t.rank === 'subspecies' ? 0 : 1);
+  const data = r.results.map((t, i) => [t, i] as const).sort((a, b) => isSp(a[0]) - isSp(b[0]) || a[1] - b[1]).map(([t]) => t);
+  return { data, total: r.total_results, page, hasNext: page * PER_PAGE < r.total_results };
 }
 
 /** One bird by iNaturalist id. Null when the id doesn't exist or isn't a bird. */

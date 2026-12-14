@@ -264,8 +264,8 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
   }
   .scene :global(.perched) {
     position: absolute;
-    left: 38%;
-    bottom: 92px;
+    left: 40%;
+    bottom: 112px;
   }
   .scene :global(.f1) {
     position: absolute;
@@ -313,9 +313,7 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
 
   .notebook {
     padding: 1.75rem 2rem 1.5rem;
-    background:
-      repeating-linear-gradient(transparent 0 2.15rem, #d6d3c7 2.15rem calc(2.15rem + 1px)) 0 6.5rem / 100% 100% no-repeat,
-      var(--paper);
+    background: var(--paper);
   }
   .nb-head p {
     margin: 0.25rem 0 1rem;
@@ -332,8 +330,8 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
     display: grid;
     grid-template-columns: 1.6rem 1fr auto;
     gap: 0 0.4rem;
-    padding: 0.3rem 0;
-    min-height: 2.15rem;
+    padding: 0.35rem 0 0.4rem;
+    border-bottom: 1.5px dashed #b9b5a8;
     align-items: baseline;
   }
   .tick {
@@ -372,7 +370,7 @@ const localNotes = new Map(local.map((l) => [l.taxon.id, `${fmt(l.count)} seen n
     }
     .scene :global(.perched) {
       width: 90px;
-      bottom: 66px;
+      bottom: 78px;
     }
   }
   @media (max-width: 480px) {

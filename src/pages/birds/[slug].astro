@@ -45,7 +45,7 @@ const recordings: Recording[] = bird && isSpecies ? await recordingsFor(bird.nam
 if (bird) cacheFor(Astro.response.headers, 7 * 86400);
 else Astro.response.status = failed ? 503 : 404;
 
-const name = bird ? displayName(bird) : 'Bird';
+const name = bird ? displayName(bird) : failed ? 'Unavailable' : 'Not found';
 const rankOf = (rank: string) => bird?.ancestors?.find((a) => a.rank === rank);
 const family = rankOf('family');
 const order = rankOf('order');
@@ -137,7 +137,8 @@ const groupLabel = (a?: { name: string; preferred_common_name?: string }) =>
                   />
                 </a>
                 <figcaption class="credit">
-                  {p.attribution.replace(/\s*\(c\)\s*/i, '© ')} · {licenseLabel(p.license_code)}
+                  {p.attribution.replace(/^\s*\(c\)\s*/i, '© ')}
+                  {!/\((CC|cc)[^)]*\)|rights reserved|public domain/i.test(p.attribution) && ` · ${licenseLabel(p.license_code)}`}
                 </figcaption>
               </figure>
             ))}
@@ -224,7 +225,7 @@ const groupLabel = (a?: { name: string; preferred_common_name?: string }) =>
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 40vw), 1fr));
     gap: 1rem;
     margin: 1.75rem 0 2rem;
   }
@@ -232,13 +233,17 @@ const groupLabel = (a?: { name: string; preferred_common_name?: string }) =>
     padding: 0.75rem 1rem 0.85rem;
     background: var(--paper);
   }
-  .fact:nth-child(2n) {
-    background: var(--dots-sparse), var(--paper);
-  }
-  .fact:nth-child(2n) dd {
-    background: var(--paper);
-    box-shadow: 0 0 0 4px var(--paper);
-    display: inline;
+  .fact:nth-child(2n)::after {
+    /* a hatched corner, like a quick pencil shade */
+    content: '';
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 34px;
+    height: 34px;
+    background: var(--hatch);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    opacity: 0.7;
   }
   dt {
     font-family: var(--font-hand);
